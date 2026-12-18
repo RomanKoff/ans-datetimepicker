@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ans-datetimepicker — Zero-dependency Date & Time Picker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+</head>
+
+<body class="bg-body-tertiary">
+    <div class="container py-5" style="max-width: 960px;">
+        <header class="d-flex flex-wrap align-items-center justify-content-between gap-3 pb-4 mb-4 border-bottom">
+            <div>
+                <h1 class="h3 mb-1">ans-datetimepicker</h1>
+                <p class="text-secondary mb-0">Zero-dependency date, time, datetime &amp; range picker with keyboard mask</p>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="toggle-theme">Dark / Light Theme</button>
+            </div>
+        </header>
+
+        <!-- 1. Базовые режимы -->
+        <section class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h2 class="h5 mb-3">1. Declarative Modes (<code>data-dtp</code>)</h2>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Date (<code>en</code>, YYYY-MM-DD)</label>
+                        <input type="text" class="form-control" data-dtp="date" data-dtp-locale="en" placeholder="YYYY-MM-DD" />
+                        <div class="form-text">Server ISO value: <code class="iso-preview">—</code></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Date (<code>ru</code>, DD.MM.YYYY + holidays)</label>
+                        <input type="text" class="form-control" data-dtp="date" data-dtp-locale="ru" placeholder="DD.MM.YYYY" />
+                        <div class="form-text">Server ISO value: <code class="iso-preview">—</code></div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Time (24h)</label>
+                        <input type="text" class="form-control" data-dtp="time" data-dtp-locale="ru" placeholder="HH:MM" />
+                        <div class="form-text">Server ISO value: <code class="iso-preview">—</code></div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Date &amp; Time</label>
+                        <input type="text" class="form-control" data-dtp="datetime" data-dtp-locale="ru" placeholder="DD.MM.YYYY HH:MM" />
+                        <div class="form-text">Server ISO value: <code class="iso-preview">—</code></div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Date Range</label>
+                        <input type="text" class="form-control" data-dtp="range" data-dtp-locale="ru" placeholder="Select date range..." />
+                        <div class="form-text">Server ISO value: <code class="iso-preview">—</code></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Ограничения диапазонов и слотов -->
+        <section class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h2 class="h5 mb-1">2. Range Constraints &amp; Available Time Slots</h2>
+                <p class="text-secondary small mb-3">Declarative bounds, discrete lunch-break slots, and custom JS validation hooks.</p>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Date Bounds (Dec 10 – Dec 28, 2026)</label>
+                        <input type="text" class="form-control" data-dtp="date" data-dtp-locale="ru" min="2026-12-10" max="2026-12-28" placeholder="DD.MM.YYYY" />
+                        <div class="form-text">Server ISO value: <code class="iso-preview">—</code></div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Time Slots with Lunch Break (09:00–12:30 &amp; 13:30–18:00)</label>
+                        <input type="text" class="form-control" data-dtp="time" data-dtp-locale="ru" data-dtp-ranges='["09:00/12:30", "13:30/18:00"]' placeholder="HH:MM" />
+                        <div class="form-text">Spinner skips 12:31–13:29 automatically. ISO: <code class="iso-preview">—</code></div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Combined DateTime + Daily Working Hours</label>
+                        <input type="text" class="form-control" data-dtp="datetime" data-dtp-locale="ru" min="2026-12-18T11:30" max="2026-12-26T16:00" data-dtp-min-time="09:00" data-dtp-max-time="18:00" placeholder="DD.MM.YYYY HH:MM" />
+                        <div class="form-text">Dec 18 starts at 11:30, Dec 26 ends at 16:00, other days 09:00–18:00. ISO: <code class="iso-preview">—</code></div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Custom JS Hooks (Weekdays only, odd hours blocked)</label>
+                        <input type="text" class="form-control" id="booking-picker" placeholder="DD.MM.YYYY HH:MM" />
+                        <div class="form-text"><code>isDateDisabled</code> + <code>isTimeDisabled</code>. ISO: <code id="booking-iso">—</code></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Программный API и кастомная локаль -->
+        <section class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 mb-3">3. Programmatic JS API &amp; Custom Locale</h2>
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-6">
+                        <label class="form-label">Custom German Locale (<code>de</code>)</label>
+                        <input type="text" class="form-control" id="custom-picker" placeholder="TT.MM.JJJJ HH:MM" />
+                    </div>
+                    <div class="col-md-6 d-flex gap-2">
+                        <button type="button" class="btn btn-sm btn-primary" id="btn-set-now">Set 2026-12-31T23:59</button>
+                        <button type="button" class="btn btn-sm btn-outline-danger" id="btn-clear">Clear</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script type="module">
+        import AnsDateTimePicker from './src/index.js';
+
+        // 1. Booking picker with custom JS validation callbacks
+        const bookingIsoEl = document.getElementById('booking-iso');
+        new AnsDateTimePicker('#booking-picker', {
+            mode: 'datetime',
+            locale: 'ru',
+            minTime: '08:00',
+            maxTime: '20:00',
+            isDateDisabled: (date) => {
+                // Block weekends (Saturday = 6, Sunday = 0)
+                const day = date.getDay();
+                return day === 0 || day === 6;
+            },
+            isTimeDisabled: (date, hours) => {
+                // Example: block odd hours (9, 11, 13, 15, 17, 19)
+                return hours % 2 !== 0;
+            },
+            onChange: (iso) => {
+                bookingIsoEl.textContent = iso || '—';
+            }
+        });
+
+        // 2. Register custom German locale
+        AnsDateTimePicker.registerLocale('de', {
+            months: ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'],
+            monthsShort: ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'],
+            weekdays: ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'],
+            firstDayOfWeek: 1,
+            weekendDays: [6, 0],
+            dateFormat: 'DD.MM.YYYY',
+            today: 'Heute',
+            now: 'Jetzt',
+            ok: 'OK',
+            cancel: 'Abbrechen',
+            clear: 'Löschen'
+        });
+
+        const customPicker = new AnsDateTimePicker('#custom-picker', {
+            mode: 'datetime',
+            locale: 'de'
+        });
+
+        document.getElementById('btn-set-now').addEventListener('click', () => {
+            customPicker.setValue('2026-12-31T23:59', true);
+        });
+
+        document.getElementById('btn-clear').addEventListener('click', () => {
+            customPicker.setValue('', true);
+        });
+
+        // Live preview of hidden ISO values for all declarative inputs
+        document.querySelectorAll('input[data-dtp]').forEach((hiddenInput) => {
+            const preview = hiddenInput.closest('[class*="col-"]')?.querySelector('.iso-preview');
+            if (preview) {
+                hiddenInput.addEventListener('change', () => {
+                    preview.textContent = hiddenInput.value || '—';
+                });
+            }
+        });
+
+        // Bootstrap 5 dark/light mode switcher
+        document.getElementById('toggle-theme').addEventListener('click', () => {
+            const html = document.documentElement;
+            html.dataset.bsTheme = html.dataset.bsTheme === 'dark' ? 'light' : 'dark';
+        });
+    </script>
+</body>
+
+</html>
