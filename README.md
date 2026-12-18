@@ -1,5 +1,7 @@
 # ans-datetimepicker
 
+EN | [RU](./README.ru.md)
+
 A lightweight, zero-dependency date, time, date-time, and date-range picker built with Vanilla JS and CSS variables. Designed for fast keyboard entry, button-driven navigation (no native `<select>` dropdowns), and seamless Bootstrap 5 theme compatibility.
 
 Tags: datepicker, datetimepicker, timepicker, daterangepicker, vanilla-js, bootstrap5, zero-dependency.
