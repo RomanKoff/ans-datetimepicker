@@ -15,6 +15,7 @@ export default defineConfig(({ mode }) => {
 
     return {
         build: {
+            copyPublicDir: false,
             lib: {
                 entry: resolve(__dirname, 'src/index.js'),
                 name: 'AnsDateTimePicker',
