@@ -11,6 +11,15 @@
         "bootstrap-5",
         "zero-dependency"
     ],
+    "author": "RomanKoff",
+    "homepage": "https://github.com/RomanKoff/ans-datetimepicker",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/RomanKoff/ans-datetimepicker.git"
+    },
+    "bugs": {
+        "url": "https://github.com/RomanKoff/ans-datetimepicker/issues"
+    },
     "license": "MIT",
     "type": "module",
     "main": "./dist/ans-datetimepicker.umd.cjs",
@@ -28,7 +37,7 @@
         "dist",
         "types",
         "README.md",
-        "LICENSE"
+        "LICENSE.md"
     ],
     "scripts": {
         "dev": "vite",
