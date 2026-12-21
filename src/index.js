@@ -102,7 +102,7 @@ function parseFormattedInput(str, mode, dateFormat) {
     str = str.trim();
 
     if (mode === 'time') {
-        const m = str.match(/^(\d{1,2}):(\d{1,2})$/);
+        const m = str.match(/^(\d{2}):(\d{2})$/);
         if (!m || +m[1] > 23 || +m[2] > 59) return null;
         const d = new Date();
         d.setHours(+m[1], +m[2], 0, 0);
@@ -118,7 +118,7 @@ function parseFormattedInput(str, mode, dateFormat) {
         if (spaceIdx === -1) return null;
         datePart = str.slice(0, spaceIdx).trim();
         const timePart = str.slice(spaceIdx + 1).trim();
-        const tm = timePart.match(/^(\d{1,2}):(\d{1,2})$/);
+        const tm = timePart.match(/^(\d{2}):(\d{2})$/);
         if (!tm || +tm[1] > 23 || +tm[2] > 59) return null;
         hours = +tm[1];
         minutes = +tm[2];
@@ -140,8 +140,10 @@ function parseFormattedInput(str, mode, dateFormat) {
             if (valParts[i].length !== 4) return null;
             year = num;
         } else if (token === 'MM') {
+            if (valParts[i].length !== 2) return null;
             month = num;
         } else if (token === 'DD') {
+            if (valParts[i].length !== 2) return null;
             day = num;
         }
     }

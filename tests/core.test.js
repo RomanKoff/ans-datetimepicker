@@ -163,4 +163,26 @@ describe('AnsDateTimePicker — Core & UI Navigation', () => {
 
         instance.destroy();
     });
+
+    it('allows typing multi-digit minutes (> 9) sequentially without premature zero-padding', () => {
+        const input = document.createElement('input');
+        document.body.appendChild(input);
+
+        const picker = new AnsDateTimePicker(input, {
+            mode: 'time'
+        });
+
+        const display = document.querySelector('input.ans-dtp-display');
+
+        // Simulate typing '1', '4', '2', '5' one character at a time
+        for (const char of ['1', '4', '2', '5']) {
+            display.value += char;
+            display.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+
+        expect(display.value).toBe('14:25');
+        expect(picker.getValue()).toBe('14:25');
+
+        picker.destroy();
+    });
 });
