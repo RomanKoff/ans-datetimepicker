@@ -170,6 +170,93 @@ Customize the appearance by overriding CSS custom properties on `.ans-dtp-popup`
 
 ---
 
+## Framework Integrations
+
+`ans-datetimepicker` ships with lightweight, tree-shakeable wrappers for **React**, **Vue 3**, and **Blazor** out of the box (no extra packages required).
+
+### React
+
+Import the `<AnsDatePicker />` component or the `useAnsDateTimePicker` hook from `ans-datetimepicker/react`:
+
+```tsx
+import { useState } from 'react';
+import { AnsDatePicker } from 'ans-datetimepicker/react';
+import 'ans-datetimepicker/css';
+
+export function BookingForm() {
+    const [date, setDate] = useState('2026-12-21');
+
+    return (
+        <AnsDatePicker
+            mode="date"
+            value={date}
+            onChange={(isoValue) => setDate(isoValue)}
+            className="form-control"
+            placeholder="Select date"
+        />
+    );
+}
+```
+
+### Vue 3
+
+Import the `AnsDatePicker` component from `ans-datetimepicker/vue` with full `v-model` support:
+
+```vue
+<script setup>
+import { ref } from 'vue';
+import { AnsDatePicker } from 'ans-datetimepicker/vue';
+import 'ans-datetimepicker/css';
+
+const startDate = ref('2026-12-21T14:30');
+</script>
+
+<template>
+    <AnsDatePicker
+        v-model="startDate"
+        mode="datetime"
+        class="form-control"
+        placeholder="Select date & time"
+    />
+</template>
+```
+
+### Blazor (Server / WebAssembly)
+
+1. Copy `dist/blazor.js` (or `node_modules/ans-datetimepicker/dist/blazor.js`) to your project's `wwwroot/js/ans-datetimepicker-blazor.js` and copy `AnsDatePicker.razor` from `node_modules/ans-datetimepicker/src/wrappers/blazor/AnsDatePicker.razor` into your `Components` / `Shared` folder.
+2. Include `ans-datetimepicker.min.css` in `App.razor` or `index.html`.
+3. Use `<AnsDatePicker />` inside an `<EditForm>` with two-way `@bind-Value` binding:
+
+```razor
+<EditForm Model="@_model" OnValidSubmit="@HandleSubmit">
+    <DataAnnotationsValidator />
+
+    <AnsDatePicker @bind-Value="_model.EventDate"
+                   Mode="date"
+                   Locale="en"
+                   class="form-control" />
+
+    <button type="submit" class="btn btn-primary mt-3">Save</button>
+</EditForm>
+
+@code {
+    private EventModel _model = new();
+
+    private void HandleSubmit()
+    {
+        // _model.EventDate contains a clean ISO date string (e.g. "2026-12-21")
+    }
+
+    public class EventModel
+    {
+        [Required]
+        public string EventDate { get; set; } = string.Empty;
+    }
+}
+```
+
+---
+
 ## Acknowledgments
 
 Designed and engineered in collaboration with **Google Gemini** (AI coding assistant), which helped shape the zero-dependency architecture, keyboard-first input mask, slot-based validation pipeline, and TypeScript definitions.

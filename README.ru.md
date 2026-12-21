@@ -177,6 +177,95 @@ AnsDateTimePicker.registerLocale('de', {
 
 ---
 
+## Интеграция с фреймворками
+
+В состав `ans-datetimepicker` входят лёгкие обёртки с поддержкой tree-shaking для **React**, **Vue 3** и **Blazor** прямо «из коробки» (без установки дополнительных пакетов).
+
+### React
+
+Импортируйте компонент `<AnsDatePicker />` или хук `useAnsDateTimePicker` из `ans-datetimepicker/react`:
+
+```tsx
+import { useState } from 'react';
+import { AnsDatePicker } from 'ans-datetimepicker/react';
+import 'ans-datetimepicker/css';
+
+export function BookingForm() {
+    const [date, setDate] = useState('2026-12-21');
+
+    return (
+        <AnsDatePicker
+            mode="date"
+            locale="ru"
+            value={date}
+            onChange={(isoValue) => setDate(isoValue)}
+            className="form-control"
+            placeholder="Выберите дату"
+        />
+    );
+}
+```
+
+### Vue 3
+
+Импортируйте компонент `AnsDatePicker` из `ans-datetimepicker/vue` с полноценной поддержкой `v-model`:
+
+```vue
+<script setup>
+import { ref } from 'vue';
+import { AnsDatePicker } from 'ans-datetimepicker/vue';
+import 'ans-datetimepicker/css';
+
+const startDate = ref('2026-12-21T14:30');
+</script>
+
+<template>
+    <AnsDatePicker
+        v-model="startDate"
+        mode="datetime"
+        locale="ru"
+        class="form-control"
+        placeholder="Выберите дату и время"
+    />
+</template>
+```
+
+### Blazor (Server / WebAssembly)
+
+1. Скопируйте `dist/blazor.js` (или `node_modules/ans-datetimepicker/dist/blazor.js`) в папку `wwwroot/js/ans-datetimepicker-blazor.js` вашего проекта, а компонент `AnsDatePicker.razor` из `node_modules/ans-datetimepicker/src/wrappers/blazor/AnsDatePicker.razor` — в папку `Components` или `Shared`.
+2. Подключите `ans-datetimepicker.min.css` в `App.razor` или `index.html`.
+3. Используйте `<AnsDatePicker />` внутри `<EditForm>` с двусторонним связыванием `@bind-Value` и валидацией через DataAnnotations:
+
+```razor
+<EditForm Model="@_model" OnValidSubmit="@HandleSubmit">
+    <DataAnnotationsValidator />
+
+    <AnsDatePicker @bind-Value="_model.EventDate"
+                   Mode="date"
+                   Locale="ru"
+                   class="form-control" />
+
+    <button type="submit" class="btn btn-primary mt-3">Сохранить</button>
+</EditForm>
+
+@code {
+    private EventModel _model = new();
+
+    private void HandleSubmit()
+    {
+        // _model.EventDate содержит чистую ISO-строку даты (например, "2026-12-21")
+    }
+
+    public class EventModel
+    {
+        [Required]
+        public string EventDate { get; set; } = string.Empty;
+    }
+}
+```
+
+---
+
 ## Благодарности
 
 Спроектировано и разработано в сотрудничестве с **Google Gemini** (ИИ-ассистентом разработчика), который помог проработать архитектуру без зависимостей, маску ввода с клавиатуры, конвейер валидации слотов и определения типов TypeScript.

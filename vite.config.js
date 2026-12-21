@@ -13,6 +13,28 @@ export default defineConfig(({ mode }) => {
         };
     }
 
+    if (mode === 'wrappers') {
+        return {
+            build: {
+                copyPublicDir: false,
+                emptyOutDir: false,
+                sourcemap: true,
+                lib: {
+                    entry: {
+                        react: resolve(__dirname, 'src/wrappers/react/index.js'),
+                        vue: resolve(__dirname, 'src/wrappers/vue/index.js'),
+                        blazor: resolve(__dirname, 'src/wrappers/blazor/ans-datetimepicker-blazor.js')
+                    },
+                    formats: ['es'],
+                    fileName: (_format, entryName) => `${entryName}.js`
+                },
+                rollupOptions: {
+                    external: ['react', 'vue', /^ans-datetimepicker/]
+                }
+            }
+        };
+    }
+
     return {
         build: {
             copyPublicDir: false,

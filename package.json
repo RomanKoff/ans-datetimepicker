@@ -31,23 +31,50 @@
             "import": "./dist/ans-datetimepicker.js",
             "require": "./dist/ans-datetimepicker.umd.cjs"
         },
+        "./react": {
+            "types": "./src/wrappers/react/index.d.ts",
+            "import": "./dist/react.js"
+        },
+        "./vue": {
+            "types": "./src/wrappers/vue/index.d.ts",
+            "import": "./dist/vue.js"
+        },
+        "./blazor": {
+            "types": "./src/wrappers/blazor/ans-datetimepicker-blazor.d.ts",
+            "import": "./dist/blazor.js"
+        },
+        "./blazor/AnsDatePicker.razor": "./src/wrappers/blazor/AnsDatePicker.razor",
         "./css": "./dist/ans-datetimepicker.min.css"
     },
     "files": [
         "dist",
         "types",
+        "src/wrappers/**/*.d.ts",
+        "src/wrappers/blazor/AnsDatePicker.razor",
         "README.md",
         "LICENSE.md"
     ],
     "scripts": {
         "dev": "vite",
-        "build": "vite build",
+        "build": "vite build && vite build --mode wrappers",
         "build:demo": "vite build --mode demo",
         "preview": "vite preview"
     },
     "devDependencies": {
         "sass-embedded": "^1.85.0",
         "vite": "^6.2.0"
+    },
+    "peerDependencies": {
+        "react": ">=18.0.0",
+        "vue": ">=3.3.0"
+    },
+    "peerDependenciesMeta": {
+        "react": {
+            "optional": true
+        },
+        "vue": {
+            "optional": true
+        }
     },
     "allowScripts": {
         "esbuild@0.25.12": true

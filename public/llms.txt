@@ -84,3 +84,9 @@ picker.open();
 picker.close();
 picker.destroy();
 ```
+
+### Framework Integrations (React, Vue 3, Blazor)
+
+- **React (`ans-datetimepicker/react`)**: Exports `<AnsDatePicker />` (accepts all `DtpOptions` plus `value`, `defaultValue`, `onChange`, and standard `<input>` props) and `useAnsDateTimePicker(inputRef, options)`.
+- **Vue 3 (`ans-datetimepicker/vue`)**: Exports `AnsDatePicker` with `v-model` (`modelValue` / `update:modelValue`) and `change` event emitting `{ isoValue, displayValue, instance }`.
+- **Blazor (`ans-datetimepicker/blazor`)**: Exports ES module helpers `init(element, dotNetRef, options)`, `setValue(element, isoValue)`, `open(element)`, `close(element)`, and `dispose(element)`. A ready-to-use `InputBase<string>` component template is located at `src/wrappers/blazor/AnsDatePicker.razor`.
