@@ -1,6 +1,6 @@
 {
     "name": "ans-datetimepicker",
-    "version": "1.2.1",
+    "version": "1.2.2",
     "description": "Lightweight, zero-dependency date, time, datetime and date-range picker with keyboard input mask and Bootstrap 5 theme compatibility.",
     "keywords": [
         "datepicker",
