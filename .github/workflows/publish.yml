@@ -19,7 +19,7 @@ jobs:
         uses: actions/setup-node@v5
         with:
           node-version: 24
-          registry-url: 'https://registry.npmjs.org'
+          registry-url: 'https://npmjs.org'
           cache: 'npm'
 
       - name: Install dependencies
@@ -27,6 +27,9 @@ jobs:
 
       - name: Build library
         run: npm run build
+
+      - name: Run tests
+        run: npm test
 
       - name: Publish to npm with provenance
         run: npm publish --provenance --access public

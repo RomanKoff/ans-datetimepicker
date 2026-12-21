@@ -18,6 +18,7 @@ ans-datetimepicker is a zero-dependency Vanilla JS date, time, date-time, and da
 • npm run dev: Start local Vite dev server with index.html.
 • npm run build: Build core library bundles (dist/ans-datetimepicker.js, dist/ans-datetimepicker.umd.cjs, dist/ans-datetimepicker.min.css) and framework wrapper ES modules (dist/react.js, dist/vue.js, dist/blazor.js) via --mode wrappers.
 • npm run build:demo: Build static demo site into dist-demo/ for GitHub Pages.
+• npm test: Run Vitest unit and DOM test suite (tests/*.test.js).
 
 ## Architectural Constraints
 
