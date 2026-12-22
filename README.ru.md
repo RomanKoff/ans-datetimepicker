@@ -12,7 +12,7 @@ RU | [EN](./README.md)
 
 * **Ноль зависимостей:** чистый Vanilla JS + встроенные SVG-иконки (~7.4 КБ JS + ~1.3 КБ CSS в gzip).
 * **4 встроенных режима:** `date` (дата), `time` (время в строгом 24-часовом формате), `datetime` (дата и время) и `range` (диапазон дат).
-* **Ориентация на быстрый ввод с клавиатуры:** вводите цифры прямо в поле с мягкой ненавязчивой маской (`18122026` → `18.12.2026`), сохраняя полную свободу удаления символов через `Backspace` и `Delete`.
+* **Ориентация на быстрый ввод с клавиатуры:** вводите цифры подряд (`18122026` → `18.12.2026`) или используйте разделители (`.`, `/`, `-`, ` `, `:`) для однозначных значений (`1.2.2026 9:0` → `01.02.2026 09:00`), с нативной валидацией браузера (`is-invalid` / `reportValidity()`) и свободой редактирования через `Backspace`/`Delete`.
 * **Полностью кнопочная навигация:** плавный переход по сеткам «Дни → Месяцы → Годы» и «Часы → Минуты» без неуклюжих элементов `<select/>`.
 * **Умные границы и временные слоты:** поддержка абсолютных границ даты/времени (`minDate`/`maxDate`), суточных рабочих часов (`minTime`/`maxTime`), дискретных разрешённых интервалов (`allowedRanges`) и пользовательских функций проверки (`isDateDisabled`, `isTimeDisabled`).
 * **Готовый ISO-формат для сервера:** автоматически синхронизирует отформатированное значение для пользователя (`ДД.ММ.ГГГГ ЧЧ:ММ`) со скрытым полем `<input type="hidden">`, содержащим строгую ISO-строку (`YYYY-MM-DD`, `YYYY-MM-DDTHH:mm`, `YYYY-MM-DD/YYYY-MM-DD`) для удобной привязки на бэкенде (ASP.NET Core, Razor Pages, Blazor, PHP и др.).
@@ -102,6 +102,7 @@ picker.destroy();
 | `workdays` | `data-dtp-workdays` | `[]` | Массив ISO-дат (`YYYY-MM-DD`), отменяющих статус выходного дня (для рабочих суббот). |
 | `defaultValue` | `value` | `''` |	Начальное ISO-значение (`YYYY-MM-DD, HH:mm, YYYY-MM-DDTHH:mm` или `YYYY-MM-DD/YYYY-MM-DD`). |
 | `onChange` | — | `null` | Коллбэк `(isoValue, displayValue, instance) => void` при изменении значения. |
+| `onInvalid` | — | `null` | Коллбэк `(rawValue, reason, instance) => void` (`reason`: `'invalid'` \| `'range'`) при потере фокуса с некорректным или запрещённым значением. Также отправляет событие `dtp:invalid`, добавляет класс `is-invalid` и вызывает `reportValidity()`. |
 
 ---
 
@@ -154,7 +155,9 @@ AnsDateTimePicker.registerLocale('de', {
   now: 'Jetzt',
   ok: 'OK',
   cancel: 'Abbrechen',
-  clear: 'Löschen'
+  clear: 'Löschen',
+  invalidDate: 'Ungültiges Datum oder Uhrzeit',
+  outOfRange: 'Datum oder Uhrzeit außerhalb des zulässigen Bereichs'
 });
 ```
 

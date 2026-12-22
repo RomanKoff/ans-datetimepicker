@@ -8,17 +8,17 @@ const ICONS = {
     down: '<svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708"/></svg>'
 };
 
-const pad = (n) => String(n).padStart(2, '0');
+const PAD = (n) => String(n).padStart(2, '0');
 
 function toIsoDate(d) {
-    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    return `${d.getFullYear()}-${PAD(d.getMonth() + 1)}-${PAD(d.getDate())}`;
 }
 
 function formatDateByPattern(d, pattern) {
     return pattern
         .replace('YYYY', String(d.getFullYear()))
-        .replace('MM', pad(d.getMonth() + 1))
-        .replace('DD', pad(d.getDate()));
+        .replace('MM', PAD(d.getMonth() + 1))
+        .replace('DD', PAD(d.getDate()));
 }
 
 function parseTimeMinutes(str) {
@@ -153,40 +153,130 @@ function parseFormattedInput(str, mode, dateFormat) {
     return d;
 }
 
-function applyInputMask(input, mode, dateFormat) {
-    const digits = input.value.replace(/\D/g, '');
-    let res = '';
+// Normalize single-digit segments on blur (e.g. '1.2.2026 9:0' -> '01.02.2026 09:00')
+function normalizeShortInput(str, mode, dateFormat) {
+    if (!str) return '';
+    str = str.trim();
 
     if (mode === 'time') {
+        const parts = str.split(':');
+        if (parts.length === 2 && /^\d{1,2}$/.test(parts[0]) && /^\d{1,2}$/.test(parts[1])) {
+            return `${PAD(parts[0])}:${PAD(parts[1])}`;
+        }
+        return str;
+    }
+
+    const sepMatch = dateFormat.match(/[^YMD]/);
+    const sep = sepMatch ? sepMatch[0] : '.';
+    const fmtParts = dateFormat.split(sep);
+
+    let datePart = str;
+    let timePart = '';
+
+    if (mode === 'datetime') {
+        const spaceIdx = str.indexOf(' ');
+        if (spaceIdx === -1) return str;
+        datePart = str.slice(0, spaceIdx).trim();
+        timePart = str.slice(spaceIdx + 1).trim();
+    }
+
+    const dateSegs = datePart.split(/[^0-9]/).filter(Boolean);
+    if (dateSegs.length === 3 && fmtParts.length === 3) {
+        const paddedDate = dateSegs.map((seg, idx) => (fmtParts[idx] === 'YYYY' ? seg : seg.padStart(2, '0'))).join(sep);
+        if (mode === 'date') return paddedDate;
+
+        const timeSegs = timePart.split(':').filter(Boolean);
+        if (timeSegs.length === 2 && /^\d{1,2}$/.test(timeSegs[0]) && /^\d{1,2}$/.test(timeSegs[1])) {
+            return `${paddedDate} ${PAD(timeSegs[0])}:${PAD(timeSegs[1])}`;
+        }
+    }
+
+    return str;
+}
+
+// Smart input mask supporting both continuous digits and manual separators ('.', '/', '-', ' ', ':')
+function applyInputMask(input, mode, dateFormat) {
+    let raw = input.value;
+    if (!raw) return;
+
+    const lastChar = raw.slice(-1);
+    const isSeparatorTyped = /[.\-/: ]/.test(lastChar);
+
+    if (mode === 'time') {
+        if (lastChar === ':') {
+            const left = raw.slice(0, -1).replace(/\D/g, '');
+            if (left.length === 1) {
+                input.value = PAD(left) + ':';
+                return;
+            }
+        }
+        const digits = raw.replace(/\D/g, '');
+        let res = '';
         if (digits.length > 0) res += digits.slice(0, 2);
         if (digits.length > 2) res += ':' + digits.slice(2, 4);
+        else if (digits.length === 2 && lastChar === ':') res += ':';
         input.value = res;
         return;
     }
 
     const sepMatch = dateFormat.match(/[^YMD]/);
     const sep = sepMatch ? sepMatch[0] : '.';
+    const fmtParts = dateFormat.split(sep);
+
+    // Pad 1-digit segment when user explicitly types a separator (e.g. '1.' -> '01.', '1.2.' -> '01.02.', '9:' -> '09:')
+    if (isSeparatorTyped) {
+        const spaceIdx = raw.indexOf(' ');
+        if (mode === 'datetime' && spaceIdx !== -1) {
+            const dateSection = raw.slice(0, spaceIdx);
+            const timeSection = raw.slice(spaceIdx + 1);
+            if (lastChar === ':' && timeSection.endsWith(':')) {
+                const hourPart = timeSection.slice(0, -1).replace(/\D/g, '');
+                if (hourPart.length === 1) {
+                    input.value = `${dateSection} ${PAD(hourPart)}:`;
+                    return;
+                }
+            }
+        } else if (lastChar !== ' ' && lastChar !== ':') {
+            const withoutLast = raw.slice(0, -1);
+            const segs = withoutLast.split(sep);
+            const curIdx = segs.length - 1;
+            if (curIdx >= 0 && curIdx < 3 && fmtParts[curIdx] !== 'YYYY' && /^\d$/.test(segs[curIdx])) {
+                segs[curIdx] = PAD(segs[curIdx]);
+                input.value = segs.join(sep) + sep;
+                return;
+            }
+        }
+    }
+
+    const digits = raw.replace(/\D/g, '');
+    let res = '';
     const isIsoOrder = dateFormat.startsWith('YYYY');
 
     if (isIsoOrder) {
         if (digits.length > 0) res += digits.slice(0, 4);
         if (digits.length > 4) res += sep + digits.slice(4, 6);
+        else if (digits.length === 4 && isSeparatorTyped && lastChar !== ' ' && lastChar !== ':') res += sep;
         if (digits.length > 6) res += sep + digits.slice(6, 8);
+        else if (digits.length === 6 && isSeparatorTyped && lastChar !== ' ' && lastChar !== ':') res += sep;
     } else {
         if (digits.length > 0) res += digits.slice(0, 2);
+        else if (digits.length === 2 && isSeparatorTyped && lastChar !== ' ' && lastChar !== ':') res += sep;
         if (digits.length > 2) res += sep + digits.slice(2, 4);
         if (digits.length > 4) res += sep + digits.slice(4, 8);
+        else if (digits.length === 4 && isSeparatorTyped && lastChar !== ' ' && lastChar !== ':') res += sep;
     }
 
     if (mode === 'datetime') {
         if (digits.length > 8) res += ' ' + digits.slice(8, 10);
+        else if (digits.length === 8 && lastChar === ' ') res += ' ';
         if (digits.length > 10) res += ':' + digits.slice(10, 12);
+        else if (digits.length === 10 && lastChar === ':') res += ':';
     }
 
     input.value = res;
 }
 
-const instances = new WeakMap();
+const INSTANCES = new WeakMap();
 
 class AnsDateTimePicker {
     constructor(target, options = {}) {
@@ -195,8 +285,8 @@ class AnsDateTimePicker {
             throw new Error('[AnsDateTimePicker] Target input element not found.');
         }
 
-        if (instances.has(el)) {
-            return instances.get(el);
+        if (INSTANCES.has(el)) {
+            return INSTANCES.get(el);
         }
 
         this.hidden = el;
@@ -273,6 +363,8 @@ class AnsDateTimePicker {
 
         this.onChange = typeof options.onChange === 'function' ? options.onChange : null;
 
+        this.onInvalid = typeof options.onInvalid === 'function' ? options.onInvalid : null;
+
         this.originalType = this.hidden.type;
         this.createDisplayInput();
 
@@ -306,7 +398,7 @@ class AnsDateTimePicker {
         this.bindEvents();
 
         this.hidden.setAttribute('data-dtp-ready', '1');
-        instances.set(this.hidden, this);
+        INSTANCES.set(this.hidden, this);
     }
 
     createDisplayInput() {
@@ -325,7 +417,7 @@ class AnsDateTimePicker {
     isHoliday(date) {
         const iso = toIsoDate(date);
         if (this.extraHolidays.has(iso)) return true;
-        const mmdd = `${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+        const mmdd = `${PAD(date.getMonth() + 1)}-${PAD(date.getDate())}`;
         return this.fixedHolidays.has(mmdd);
     }
 
@@ -516,19 +608,21 @@ class AnsDateTimePicker {
     syncInputs(emitChange = true) {
         const fmt = this.locale.dateFormat;
 
+        this.clearValidationError();
+
         if (!this.selectedStart) {
             this.display.value = '';
             this.hidden.value = '';
         } else if (this.mode === 'time') {
             this.snapToNearestAllowedTime();
-            const t = `${pad(this.hours)}:${pad(this.minutes)}`;
+            const t = `${PAD(this.hours)}:${PAD(this.minutes)}`;
             this.display.value = t;
             this.hidden.value = t;
         } else if (this.mode === 'datetime') {
             this.snapToNearestAllowedTime();
             this.selectedStart.setHours(this.hours, this.minutes, 0, 0);
-            this.display.value = `${formatDateByPattern(this.selectedStart, fmt)} ${pad(this.hours)}:${pad(this.minutes)}`;
-            this.hidden.value = `${toIsoDate(this.selectedStart)}T${pad(this.hours)}:${pad(this.minutes)}`;
+            this.display.value = `${formatDateByPattern(this.selectedStart, fmt)} ${PAD(this.hours)}:${PAD(this.minutes)}`;
+            this.hidden.value = `${toIsoDate(this.selectedStart)}T${PAD(this.hours)}:${PAD(this.minutes)}`;
         } else if (this.mode === 'range') {
             if (this.selectedEnd) {
                 this.display.value = `${formatDateByPattern(this.selectedStart, fmt)} — ${formatDateByPattern(this.selectedEnd, fmt)}`;
@@ -550,6 +644,12 @@ class AnsDateTimePicker {
         }
     }
 
+    getExpectedIso(d) {
+        if (this.mode === 'time') return `${PAD(d.getHours())}:${PAD(d.getMinutes())}`;
+        if (this.mode === 'datetime') return `${toIsoDate(d)}T${PAD(d.getHours())}:${PAD(d.getMinutes())}`;
+        return toIsoDate(d);
+    }
+
     bindEvents() {
         this._onFocusOpen = () => this.open();
         this.display.addEventListener('focus', this._onFocusOpen);
@@ -557,6 +657,7 @@ class AnsDateTimePicker {
 
         if (this.mode !== 'range') {
             this._onInput = (e) => {
+                this.clearValidationError();
                 if (e.inputType && e.inputType.startsWith('delete')) return;
                 applyInputMask(this.display, this.mode, this.locale.dateFormat);
 
@@ -579,10 +680,40 @@ class AnsDateTimePicker {
             };
 
             this._onBlur = () => {
-                const parsed = parseFormattedInput(this.display.value, this.mode, this.locale.dateFormat);
-                if (this.display.value.trim() && (!parsed || this.isDisabledDateTime(parsed))) {
-                    this.syncInputs(false);
+                const rawVal = this.display.value.trim();
+                if (!rawVal) {
+                    this.clearValidationError();
+                    return;
                 }
+
+                const normalized = normalizeShortInput(rawVal, this.mode, this.locale.dateFormat);
+                const parsed = parseFormattedInput(normalized, this.mode, this.locale.dateFormat);
+
+                if (!parsed) {
+                    this.selectedStart = null;
+                    this.hidden.value = '';
+                    this.setValidationError('invalid');
+                    return;
+                }
+
+                if (this.isDisabledDateTime(parsed)) {
+                    this.selectedStart = null;
+                    this.hidden.value = '';
+                    this.setValidationError('range');
+                    return;
+                }
+
+                // Valid input (including normalized single-digit parts like '1.2.2026 9:0')
+                const prevIso = this.hidden.value;
+                this.selectedStart = parsed;
+                this.viewYear = parsed.getFullYear();
+                this.viewMonth = parsed.getMonth();
+                if (this.mode === 'time' || this.mode === 'datetime') {
+                    this.hours = parsed.getHours();
+                    this.minutes = parsed.getMinutes();
+                }
+                this.syncInputs(prevIso !== this.getExpectedIso(parsed));
+                if (this.popup) this.render();
             };
 
             this.display.addEventListener('input', this._onInput);
@@ -862,13 +993,13 @@ class AnsDateTimePicker {
       <div class="ans-dtp-popup__time-box">
         <div class="ans-dtp-popup__time-col">
           <button type="button" class="ans-dtp-popup__nav-btn" data-act="hour-up">${ICONS.up}</button>
-          <button type="button" class="ans-dtp-popup__time-val" data-act="to-hours">${pad(this.hours)}</button>
+          <button type="button" class="ans-dtp-popup__time-val" data-act="to-hours">${PAD(this.hours)}</button>
           <button type="button" class="ans-dtp-popup__nav-btn" data-act="hour-down">${ICONS.down}</button>
         </div>
         <span class="ans-dtp-popup__time-sep">:</span>
         <div class="ans-dtp-popup__time-col">
           <button type="button" class="ans-dtp-popup__nav-btn" data-act="min-up">${ICONS.up}</button>
-          <button type="button" class="ans-dtp-popup__time-val" data-act="to-minutes">${pad(this.minutes)}</button>
+          <button type="button" class="ans-dtp-popup__time-val" data-act="to-minutes">${PAD(this.minutes)}</button>
           <button type="button" class="ans-dtp-popup__nav-btn" data-act="min-down">${ICONS.down}</button>
         </div>
       </div>
@@ -900,7 +1031,7 @@ class AnsDateTimePicker {
         let cells = '';
         for (let m = 0; m < 60; m += 5) {
             const disabled = !this.isTimeAllowed(this.hours, m);
-            cells += `<button type="button" class="ans-dtp-popup__cell ${this.minutes === m ? 'is-selected' : ''}" data-minute="${m}" ${disabled ? 'disabled' : ''}>${pad(m)}</button>`;
+            cells += `<button type="button" class="ans-dtp-popup__cell ${this.minutes === m ? 'is-selected' : ''}" data-minute="${m}" ${disabled ? 'disabled' : ''}>${PAD(m)}</button>`;
         }
         this.popup.innerHTML = `<div class="ans-dtp-popup__grid-6">${cells}</div>`;
         this.bindPopupActions();
@@ -1088,12 +1219,43 @@ class AnsDateTimePicker {
         this.display.remove();
         this.hidden.type = this.originalType || 'text';
         this.hidden.removeAttribute('data-dtp-ready');
-        instances.delete(this.hidden);
+        INSTANCES.delete(this.hidden);
     }
+
+    clearValidationError() {
+        this.display.classList.remove('is-invalid');
+        if (typeof this.display.setCustomValidity === 'function') {
+            this.display.setCustomValidity('');
+        }
+    }
+
+    setValidationError(reason = 'invalid') {
+        const msg = reason === 'range'
+            ? (this.locale.outOfRange || 'Date or time is out of allowed range')
+            : (this.locale.invalidDate || 'Invalid date or time');
+
+        this.display.classList.add('is-invalid');
+        if (typeof this.display.setCustomValidity === 'function') {
+            this.display.setCustomValidity(msg);
+            if (typeof this.display.reportValidity === 'function') {
+                this.display.reportValidity();
+            }
+        }
+
+        this.hidden.dispatchEvent(new CustomEvent('dtp:invalid', {
+            bubbles: true,
+            detail: { value: this.display.value, reason, message: msg }
+        }));
+
+        if (this.onInvalid) {
+            this.onInvalid(this.display.value, reason, this);
+        }
+    }
+
 }
 
 AnsDateTimePicker.registerLocale = registerLocale;
-AnsDateTimePicker.getInstance = (el) => instances.get(typeof el === 'string' ? document.querySelector(el) : el) || null;
+AnsDateTimePicker.getInstance = (el) => INSTANCES.get(typeof el === 'string' ? document.querySelector(el) : el) || null;
 AnsDateTimePicker.initAll = (root = document) => {
     root.querySelectorAll('input[data-dtp]:not([data-dtp-ready])').forEach((el) => {
         new AnsDateTimePicker(el);

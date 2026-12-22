@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import AnsDateTimePicker from '../src/index.js';
 
 describe('AnsDateTimePicker — Validation, Slots & Holidays', () => {
@@ -34,7 +34,9 @@ describe('AnsDateTimePicker — Validation, Slots & Holidays', () => {
         expect(picker.getValue()).toBe('2026-12-15');
 
         display.dispatchEvent(new Event('blur'));
-        expect(display.value).toBe('2026-12-15');
+        expect(display.value).toBe('2026-12-05');
+        expect(picker.getValue()).toBe('');
+        expect(display.classList.contains('is-invalid')).toBe(true);
 
         picker.destroy();
     });
@@ -106,4 +108,65 @@ describe('AnsDateTimePicker — Validation, Slots & Holidays', () => {
         expect(picker.getValue()).toBe('2026-12-21T12:00');
         picker.destroy();
     });
+
+    it('supports separator-assisted typing and single-digit segments like 1.2.2026 9:0', () => {
+        const input = document.createElement('input');
+        document.body.appendChild(input);
+
+        const picker = new AnsDateTimePicker(input, {
+            mode: 'datetime',
+            locale: 'ru'
+        });
+
+        const display = document.querySelector('input.ans-dtp-display');
+
+        // Type '1.2.2026 9:0' character by character
+        for (const ch of '1.2.2026 9:0') {
+            display.value += ch;
+            display.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+
+        // Before blur: '1.' -> '01.', '2.' -> '01.02.', '9:' -> '09:', trailing '0' stays '0' until blur
+        expect(display.value).toBe('01.02.2026 09:0');
+
+        // On blur: normalizes trailing single digit to '00' and commits valid ISO value
+        display.dispatchEvent(new Event('blur'));
+
+        expect(display.value).toBe('01.02.2026 09:00');
+        expect(picker.getValue()).toBe('2026-02-01T09:00');
+        expect(display.classList.contains('is-invalid')).toBe(false);
+
+        picker.destroy();
+    });
+
+    it('marks input invalid and triggers onInvalid when blurred with out-of-range value', () => {
+        const input = document.createElement('input');
+        document.body.appendChild(input);
+
+        const onInvalid = vi.fn();
+        const picker = new AnsDateTimePicker(input, {
+            mode: 'date',
+            locale: 'ru',
+            minDate: '2026-12-10',
+            maxDate: '2026-12-20',
+            onInvalid
+        });
+
+        const display = document.querySelector('input.ans-dtp-display');
+        display.value = '05.12.2026';
+        display.dispatchEvent(new Event('input', { bubbles: true }));
+        display.dispatchEvent(new Event('blur'));
+
+        expect(picker.getValue()).toBe('');
+        expect(display.classList.contains('is-invalid')).toBe(true);
+        expect(onInvalid).toHaveBeenCalledWith('05.12.2026', 'range', picker);
+
+        // Selecting a valid date clears invalid state
+        picker.setValue('2026-12-15', true);
+        expect(display.classList.contains('is-invalid')).toBe(false);
+        expect(picker.getValue()).toBe('2026-12-15');
+
+        picker.destroy();
+    });
+
 });

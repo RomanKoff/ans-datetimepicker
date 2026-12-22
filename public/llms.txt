@@ -24,6 +24,8 @@ The original <input> is automatically converted to type="hidden" and stores data
 
 Auto‑initialization is triggered by the data-dtp attribute and monitors dynamically added elements via MutationObserver.
 
+Keyboard input supports both continuous digit entry (`18122026` -> `18.12.2026`) and separator-assisted single-digit segments (`1.2.2026 9:0` -> `01.02.2026 09:00`). On `blur`, invalid or out-of-range manual entries clear the hidden ISO `<input>`, apply `.is-invalid` + native `setCustomValidity()`/`reportValidity()`, fire `dtp:invalid`, and invoke `onInvalid`.
+
 ## Declarative Attributes & JS Options
 
 ### Configuration Options & Data Attributes
@@ -45,6 +47,7 @@ Auto‑initialization is triggered by the data-dtp attribute and monitors dynami
 | `workdays` | `data-dtp-workdays` | `[]` | Array of ISO dates (`YYYY-MM-DD`) overriding weekends as working days. |
 | `defaultValue` | `value` | `''` | Initial ISO value (`YYYY-MM-DD`, `HH:mm`, `YYYY-MM-DDTHH:mm`, or `YYYY-MM-DD/YYYY-MM-DD`). |
 | `onChange` | — | `null` | Callback `(isoValue, displayValue, instance) => void`. |
+| `onInvalid` | — | `null` | Callback `(rawValue, reason, instance) => void` (`reason`: `'invalid'` \| `'range'`) triggered on `blur` when input is invalid or out of bounds. Also sets `.is-invalid`, calls `reportValidity()`, and dispatches `dtp:invalid`. |
 
 ### Customize the appearance by overriding CSS custom properties on `.ans-dtp-popup`:
 

@@ -12,7 +12,7 @@ Tags: datepicker, datetimepicker, timepicker, daterangepicker, vanilla-js, boots
 
 * **Zero Dependencies:** Pure Vanilla JS + inline SVG icons (~7.1 KB JS + ~1.3 KB CSS gzipped).
 * **4 Built-in Modes:** `date`, `time` (strict 24-hour format), `datetime`, and `range`.
-* **Keyboard-First UX:** Type digits directly into the input with a smart non-intrusive mask (`18122026` → `18.12.2026`), while keeping full `Backspace`/`Delete` freedom.
+* **Keyboard-First UX:** Type digits directly (`18122026` → `18.12.2026`) or use separators (`.`, `/`, `-`, ` `, `:`) for single-digit segments (`1.2.2026 9:0` → `01.02.2026 09:00`), with native Constraint Validation (`is-invalid` / `reportValidity()`) and full `Backspace`/`Delete` freedom.
 * **Button-Only Navigation:** Drill down smoothly through Days → Months → Years and Hours → Minutes grids without clunky `<select>` elements.
 * **Smart Bounds & Slots:** Supports absolute date/datetime bounds (`minDate`/`maxDate`), daily working hours (`minTime`/`maxTime`), discrete allowed slots (`allowedRanges`), and custom validation hooks (`isDateDisabled`, `isTimeDisabled`).
 * **Server-Ready ISO Values:** Automatically syncs formatted display values (`DD.MM.YYYY HH:mm`) with a hidden input holding strict ISO strings (`YYYY-MM-DD`, `YYYY-MM-DDTHH:mm`, `YYYY-MM-DD/YYYY-MM-DD`) for effortless backend binding (ASP.NET Core, Razor Pages, Blazor, PHP, etc.).
@@ -100,6 +100,7 @@ picker.destroy();
 | `workdays` | `data-dtp-workdays` | `[]` | Array of ISO dates (`YYYY-MM-DD`) overriding weekends as working days. |
 | `defaultValue` | `value` | `''` | Initial ISO value (`YYYY-MM-DD`, `HH:mm`, `YYYY-MM-DDTHH:mm`, or `YYYY-MM-DD/YYYY-MM-DD`). |
 | `onChange` | — | `null` | Callback `(isoValue, displayValue, instance) => void`. |
+| `onInvalid` | — | `null` | Callback `(rawValue, reason, instance) => void` (`reason`: `'invalid'` \| `'range'`) triggered on `blur` when input is invalid or out of bounds. Also dispatches a `dtp:invalid` event and sets `is-invalid` + native validity. |
 
 ---
 
@@ -147,7 +148,9 @@ AnsDateTimePicker.registerLocale('de', {
   now: 'Jetzt',
   ok: 'OK',
   cancel: 'Abbrechen',
-  clear: 'Löschen'
+  clear: 'Löschen',
+  invalidDate: 'Ungültiges Datum oder Uhrzeit',
+  outOfRange: 'Datum oder Uhrzeit außerhalb des zulässigen Bereichs'
 });
 ```
 

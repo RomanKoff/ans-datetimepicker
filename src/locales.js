@@ -9,14 +9,16 @@ const LOCALES = {
             'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'
         ],
         weekdays: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'],
-        firstDayOfWeek: 1, // 1 = Понедельник, 0 = Воскресенье
-        weekendDays: [6, 0], // Сб (6) и Вс (0) по стандартному JS Date.getDay()
+        firstDayOfWeek: 1, // 1 = Monday, 0 = Sunday
+        weekendDays: [6, 0], // Saturday (6) and Sunday (0) via Date.getDay()
         dateFormat: 'DD.MM.YYYY',
         today: 'Сегодня',
         now: 'Сейчас',
         ok: 'ОК',
         cancel: 'Отмена',
         clear: 'Очистить',
+        invalidDate: 'Некорректная дата или время',
+        outOfRange: 'Дата или время вне допустимого диапазона',
         fixedHolidays: [
             '01-01', '01-02', '01-03', '01-04', '01-05', '01-06', '01-07', '01-08',
             '02-23', '03-08', '05-01', '05-09', '06-12', '11-04'
@@ -47,6 +49,8 @@ const LOCALES = {
         ok: 'OK',
         cancel: 'Cancel',
         clear: 'Clear',
+        invalidDate: 'Invalid date or time',
+        outOfRange: 'Date or time is out of allowed range',
         fixedHolidays: ['01-01', '12-25'],
         extraHolidays: [],
         workdays: []

@@ -15,6 +15,8 @@ export interface DtpLocale {
     fixedHolidays?: string[];
     extraHolidays?: string[];
     workdays?: string[];
+    invalidDate?: string;
+    outOfRange?: string;
 }
 
 export interface DtpOptions {
@@ -35,6 +37,7 @@ export interface DtpOptions {
     holidays?: string[];
     workdays?: string[];
     onChange?: (isoValue: string, displayValue: string, instance: AnsDateTimePicker) => void;
+    onInvalid?: (rawValue: string, reason: 'invalid' | 'range', instance: AnsDateTimePicker) => void;
 }
 
 declare class AnsDateTimePicker {
