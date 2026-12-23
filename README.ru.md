@@ -1,5 +1,8 @@
 # ans-datetimepicker
 
+[![npm version](https://img.shields.io/npm/v/ans-datetimepicker?logo=npm)](https://www.npmjs.com/package/ans-datetimepicker)
+[![npm downloads](https://img.shields.io/npm/dm/ans-datetimepicker?logo=npm)](https://www.npmjs.com/package/ans-datetimepicker)
+
 RU | [EN](./README.md)
 
 Лёгкий выбор даты, времени, даты-времени и диапазона дат на чистом Vanilla JS и CSS-переменных без единой внешней зависимости. Спроектирован для быстрого ввода с клавиатуры, полностью кнопочной навигации (без нативных выпадающих списков `<select/>`) и полной совместимости с темами Bootstrap 5.

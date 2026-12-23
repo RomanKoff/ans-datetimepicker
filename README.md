@@ -1,5 +1,8 @@
 # ans-datetimepicker
 
+[![npm version](https://img.shields.io/npm/v/ans-datetimepicker?logo=npm)](https://www.npmjs.com/package/ans-datetimepicker)
+[![npm downloads](https://img.shields.io/npm/dm/ans-datetimepicker?logo=npm)](https://www.npmjs.com/package/ans-datetimepicker)
+
 EN | [RU](./README.ru.md)
 
 A lightweight, zero-dependency date, time, date-time, and date-range picker built with Vanilla JS and CSS variables. Designed for fast keyboard entry, button-driven navigation (no native `<select>` dropdowns), and seamless Bootstrap 5 theme compatibility.
